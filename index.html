@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diplomado en Gestión Pública - M.Sc. Alberto Mercado Carrasco</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --white: #ffffff;
+            --navy: #011f4b;
+            --gold: #b8a07e;
+            --red: #c0392b;
+            --green: #27ae60;
+            --box-blue: #ebf3f9;
+            --box-gold: #fdfaf2;
+            --box-red: #fff5f5;
+            --box-green: #f2f9f4;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #1a1a1a;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Contenedor con auto-escalado */
+        #viewport-wrapper {
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-origin: center center;
+        }
+
+        #viewport {
+            width: 1280px;
+            height: 720px;
+            background: var(--white);
+            position: relative;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+            overflow: hidden;
+        }
+
+        /* Diapositivas */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none; /* Ocultas por defecto */
+            flex-direction: column;
+            background: var(--white);
+            z-index: 1;
+        }
+
+        .slide.active { 
+            display: flex !important; 
+            z-index: 50; 
+        }
+
+        /* Numeración */
+        .slide-num {
+            position: absolute;
+            top: 30px;
+            right: 50px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--gold);
+            border-bottom: 2px solid var(--gold);
+            z-index: 100;
+        }
+
+        .section-tag {
+            position: absolute;
+            top: 40px;
+            left: 60px;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--navy);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            z-index: 100;
+        }
+
+        /* Controles de Navegación */
+        .nav-controls {
+            position: absolute;
+            bottom: 40px;
+            right: 50px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000; /* Siempre encima */
+        }
+
+        .btn {
+            background: var(--navy);
+            color: var(--white);
+            border: none;
+            padding: 14px 28px;
+            font-family: 'Montserrat';
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:hover { background: var(--gold); transform: translateY(-2px); }
+        .btn:disabled { background: #d1d5db; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* Slide 1: Carátula */
+        .caratula {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px;
+        }
+        .caratula .top-box { font-weight: 700; color: var(--navy); font-size: 24px; letter-spacing: 5px; margin-bottom: 60px; }
+        .caratula h1 { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 60px; 
+            color: var(--navy); 
+            border-top: 2px solid var(--gold); 
+            border-bottom: 2px solid var(--gold); 
+            padding: 40px 0; 
+            width: 85%; 
+            line-height: 1.2; 
+            margin: 0;
+        }
+        .caratula .bottom-box { margin-top: 60px; }
+        .caratula .modulo { color: var(--gold); font-size: 26px; font-weight: 400; margin-bottom: 12px; }
+        .caratula .autor { color: var(--navy); font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+
+        /* Ecosistemas */
+        .canvas {
+            flex-grow: 1;
+            position: relative;
+            padding: 100px 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .node {
+            position: absolute;
+            padding: 22px;
+            border-radius: 12px;
+            text-align: center;
+            z-index: 60;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            width: 270px;
+        }
+
+        .node.main {
+            background: var(--navy);
+            color: white;
+            width: 300px;
+            z-index: 100;
+            border: none;
+            box-shadow: 0 20px 40px rgba(1, 31, 75, 0.3);
+        }
+
+        .node h4 { margin: 8px 0 4px; font-size: 15px; color: var(--navy); text-transform: uppercase; font-weight: 800; }
+        .node.main h4 { color: white; font-size: 18px; }
+        .node p { font-size: 13px; color: #444; line-height: 1.4; }
+        .node.main p { color: rgba(255,255,255,0.8); }
+        .node i { font-size: 32px; display: block; margin-bottom: 8px; }
+        .node.main i { color: var(--gold); font-size: 40px; }
+
+        .blue-node { background-color: var(--box-blue); border-left: 5px solid var(--navy); }
+        .gold-node { background-color: var(--box-gold); border-left: 5px solid var(--gold); }
+        .red-node { background-color: var(--box-red); border-left: 5px solid var(--red); }
+        .green-node { background-color: var(--box-green); border-left: 5px solid var(--green); }
+
+        .svg-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .line-gold { stroke: var(--gold); stroke-width: 2.5; fill: none; stroke-dasharray: 6; }
+
+        .watermark { position: absolute; bottom: 40px; left: 60px; font-size: 11px; color: #ccc; letter-spacing: 3px; }
+    </style>
+</head>
+<body>
+
+    <div id="viewport-wrapper">
+        <div id="viewport">
+            
+            <!-- SLIDE 1: CARÁTULA -->
+            <div class="slide active caratula" id="s1">
+                <div class="slide-num">01</div>
+                <div class="top-box">DIPLOMADO EN GESTIÓN PÚBLICA Y CONTROL SOCIAL</div>
+                <h1>FUNDAMENTOS Y DINÁMICAS DEL CONFLICTO PÚBLICO</h1>
+                <div class="bottom-box">
+                    <div class="modulo">Módulo: Gestión y Resolución de Conflictos</div>
+                    <div class="autor">M.Sc. Alberto Mercado Carrasco</div>
+                </div>
+                <div class="watermark">ACADEMIA ESTATAL • 2024</div>
+            </div>
+
+            <!-- SLIDE 2: UNIDAD 1 -->
+            <div class="slide" id="s2">
+                <div class="slide-num">02</div>
+                <div class="section-tag">Unidad 1: Comunicación Estratégica</div>
+                <div class="canvas">
+                    <svg class="svg-lines">
+                        <line x1="50%" y1="50%" x2="20%" y2="20%" class="line-gold" />
+                        <line x1="50%" y1="50%" x2="80%" y2="20%" class="line-gold" />
+                        <line x1="50%" y1="50%" x2="20%" y2="80%" class="line-gold" />
+                        <line x1="50%" y1="50%" x2="80%" y2="80%" class="line-gold" />
+                    </svg>
+
+                    <div class="node main" style="top: 38%; left: 38.5%;">
+                        <i class="fa-solid fa-tower-broadcast"></i>
+                        <h4>Comunicación Estratégica</h4>
+                        <p>Eje motor de la legitimidad estatal y construcción de sentido.</p>
+                    </div>
+
+                    <div class="node blue-node" style="top: 8%; left: 8%;">
+                        <i class="fa-solid fa-comments" style="color:var(--navy)"></i>
+                        <h4>1.1 Interpersonal</h4>
+                        <p>Validación emocional y manejo técnico de asimetrías.</p>
+                    </div>
+
+                    <div class="node gold-node" style="top: 8%; right: 8%;">
+                        <i class="fa-solid fa-building-columns" style="color:var(--gold)"></i>
+                        <h4>1.2 Institucional</h4>
+                        <p>Flujos oficiales de información y blindaje jurídico formal.</p>
+                    </div>
+
+                    <div class="node red-node" style="bottom: 12%; left: 8%;">
+                        <i class="fa-solid fa-users-viewfinder" style="color:var(--red)"></i>
+                        <h4>1.3 Control Social</h4>
+                        <p>Auditoría ciudadana como escenario preventivo.</p>
+                    </div>
+
+                    <div class="node green-node" style="bottom: 12%; right: 8%;">
+                        <i class="fa-solid fa-handshake-angle" style="color:var(--green)"></i>
+                        <h4>1.4 Gobernanza</h4>
+                        <p>Viabilidad política mediante espacios deliberativos.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: UNIDAD 2 -->
+            <div class="slide" id="s3">
+                <div class="slide-num">03</div>
+                <div class="section-tag">Unidad 2: Revolución Tecnológica</div>
+                <div class="canvas">
+                    <svg class="svg-lines">
+                        <path d="M640 60 L 150 360 L 640 660 L 1130 360 Z" class="line-gold" />
+                        <circle cx="50%" cy="50%" r="280" class="line-gold" style="stroke-dasharray: 12;" />
+                    </svg>
+
+                    <div class="node main" style="top: 38%; left: 38.5%;">
+                        <i class="fa-solid fa-network-wired"></i>
+                        <h4>Tablero Digital</h4>
+                        <p>El fin del monopolio informativo del Estado.</p>
+                    </div>
+
+                    <div class="node blue-node" style="top: 4%; left: 39%;">
+                        <i class="fa-solid fa-microchip" style="color:var(--navy)"></i>
+                        <h4>2.1 Democratización</h4>
+                        <p>Escrutinio público horizontal y masivo.</p>
+                    </div>
+
+                    <div class="node red-node" style="top: 35%; right: 4%;">
+                        <i class="fa-solid fa-share-nodes" style="color:var(--red)"></i>
+                        <h4>2.2 Redes Sociales</h4>
+                        <p>Viralidad e indignación como motores de crisis.</p>
+                    </div>
+
+                    <div class="node green-node" style="bottom: 4%; left: 39%;">
+                        <i class="fa-solid fa-eye" style="color:var(--green)"></i>
+                        <h4>2.4 Transparencia</h4>
+                        <p>Datos abiertos como escudo institucional.</p>
+                    </div>
+
+                    <div class="node gold-node" style="top: 35%; left: 4%;">
+                        <i class="fa-solid fa-shield-halved" style="color:var(--gold)"></i>
+                        <h4>2.3 Riesgos</h4>
+                        <p>Filtraciones y crisis de reputación en tiempo real.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4: UNIDAD 3 -->
+            <div class="slide" id="s4">
+                <div class="slide-num">04</div>
+                <div class="section-tag">Unidad 3: Inteligencia Emocional</div>
+                <div class="canvas">
+                    <svg class="svg-lines">
+                        <line x1="50%" y1="50%" x2="50%" y2="5%" class="line-gold" />
+                        <line x1="50%" y1="50%" x2="50%" y2="95%" class="line-gold" />
+                        <line x1="50%" y1="50%" x2="5%" y2="50%" class="line-gold" />
+                        <line x1="50%" y1="50%" x2="95%" y2="50%" class="line-gold" />
+                    </svg>
+
+                    <!-- Círculo central ajustado -->
+                    <div class="node main" style="top: 335px; left: 490px; border-radius: 50%; height: 210px; width: 300px; display:flex; flex-direction:column; justify-content:center; padding: 20px;">
+                        <i class="fa-solid fa-brain" style="font-size: 34px;"></i>
+                        <h4 style="font-size: 15px;">Factor Humano</h4>
+                        <p style="font-size: 11px;">Inteligencia en Crisis</p>
+                    </div>
+
+                    <div class="node blue-node" style="top: 1%; left: 39%;">
+                        <i class="fa-solid fa-scale-balanced" style="color:var(--navy)"></i>
+                        <h4>3.1 Diferenciación</h4>
+                        <p>Separar personalidad de discrepancia técnica.</p>
+                    </div>
+
+                    <div class="node red-node" style="top: 38%; right: 2%;">
+                        <i class="fa-solid fa-bolt" style="color:var(--red)"></i>
+                        <h4>3.2 Secuestro</h4>
+                        <p>Anulación de la lógica por ira o miedo colectivo.</p>
+                    </div>
+
+                    <!-- Nodo 3.3 movido para evitar solapamiento -->
+                    <div class="node green-node" style="bottom: 1%; left: 39%;">
+                        <i class="fa-solid fa-ear-listen" style="color:var(--green)"></i>
+                        <h4>3.3 Escucha Activa</h4>
+                        <p>Validación táctica de la urgencia ciudadana.</p>
+                    </div>
+
+                    <div class="node gold-node" style="top: 38%; left: 2%;">
+                        <i class="fa-solid fa-binoculars" style="color:var(--gold)"></i>
+                        <h4>3.4 El Balcón</h4>
+                        <p>Táctica de despersonalización directiva.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5: UNIDAD 4 -->
+            <div class="slide" id="s5">
+                <div class="slide-num">05</div>
+                <div class="section-tag">Unidad 4: Condiciones de Conflictividad</div>
+                <div class="canvas">
+                    <svg class="svg-lines">
+                        <rect x="12%" y="12%" width="76%" height="76%" class="line-gold" />
+                        <line x1="50%" y1="12%" x2="50%" y2="88%" class="line-gold" />
+                        <line x1="12%" y1="50%" x2="88%" y2="50%" class="line-gold" />
+                    </svg>
+
+                    <div class="node blue-node" style="top: 16%; left: 16%; width: 330px;">
+                        <i class="fa-solid fa-layer-group" style="color:var(--navy)"></i>
+                        <h4>4.1 Estructurales</h4>
+                        <p>Recursos escasos, desigualdad y demandas históricas acumuladas.</p>
+                    </div>
+
+                    <div class="node red-node" style="top: 16%; right: 16%; width: 330px;">
+                        <i class="fa-solid fa-hourglass-half" style="color:var(--red)"></i>
+                        <h4>4.2 Aceleradores</h4>
+                        <p>Ambigüedad normativa, burocracia y vacío de autoridad.</p>
+                    </div>
+
+                    <div class="node gold-node" style="bottom: 16%; left: 16%; width: 330px;">
+                        <i class="fa-solid fa-icicles" style="color:var(--gold)"></i>
+                        <h4>4.3 El Iceberg</h4>
+                        <p>Diferenciar Posición (grito) de Necesidad Subyacente (miedo).</p>
+                    </div>
+
+                    <div class="node green-node" style="bottom: 16%; right: 16%; width: 330px;">
+                        <i class="fa-solid fa-chess" style="color:var(--green)"></i>
+                        <h4>4.4 Mapeo Actores</h4>
+                        <p>Identificar poder real, directos, indirectos e interesados ocultos.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 6: UNIDAD 5 -->
+            <div class="slide" id="s6">
+                <div class="slide-num">06</div>
+                <div class="section-tag">Unidad 5: Consecuencias del Conflicto</div>
+                <div class="canvas">
+                    <svg class="svg-lines">
+                        <line x1="20%" y1="50%" x2="80%" y2="50%" class="line-gold" />
+                        <line x1="24%" y1="50%" x2="40%" y2="15%" class="line-gold" />
+                        <line x1="24%" y1="50%" x2="40%" y2="85%" class="line-gold" />
+                        <line x1="76%" y1="50%" x2="60%" y2="15%" class="line-gold" />
+                        <line x1="76%" y1="50%" x2="60%" y2="85%" class="line-gold" />
+                    </svg>
+
+                    <div class="node main" style="left: 6%; top: 40%; background:var(--red); width: 230px;">
+                        <i class="fa-solid fa-circle-down"></i>
+                        <h4>Escenario Crisis</h4>
+                        <p>Impacto Institucional Crítico</p>
+                    </div>
+
+                    <div class="node red-node" style="left: 31%; top: 6%;">
+                        <i class="fa-solid fa-building-circle-xmark" style="color:var(--red)"></i>
+                        <h4>5.1 Operativas</h4>
+                        <p>Paralización del POA y judicialización del presupuesto.</p>
+                    </div>
+
+                    <div class="node red-node" style="left: 31%; bottom: 6%;">
+                        <i class="fa-solid fa-user-xmark" style="color:var(--red)"></i>
+                        <h4>5.2 Políticas</h4>
+                        <p>Desgaste de la autoridad y ruptura de la paz social.</p>
+                    </div>
+
+                    <div class="node main" style="right: 6%; top: 40%; width: 230px; background:var(--navy)">
+                        <i class="fa-solid fa-rocket" style="color:var(--gold)"></i>
+                        <h4>Oportunidad</h4>
+                        <p>La Mutación Reformista</p>
+                    </div>
+
+                    <div class="node green-node" style="right: 31%; top: 6%;">
+                        <i class="fa-solid fa-hospital-user" style="color:var(--green)"></i>
+                        <h4>5.3 Factor Humano</h4>
+                        <p>Manejo de burnout y sanación del clima laboral.</p>
+                    </div>
+
+                    <div class="node gold-node" style="right: 31%; bottom: 6%;">
+                        <i class="fa-solid fa-wrench" style="color:var(--gold)"></i>
+                        <h4>5.4 Modernización</h4>
+                        <p>El conflicto como motor de reforma institucional.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 7: CIERRE -->
+            <div class="slide" id="s7">
+                <div class="slide-num">07</div>
+                <div class="canvas caratula" style="background:var(--navy); color:white; border: 30px solid white;">
+                    <i class="fa-solid fa-award" style="font-size: 85px; color:var(--gold); margin-bottom: 25px;"></i>
+                    <h2 style="color:white; font-family:'Playfair Display'; font-size: 44px; border:none; padding:0; width:auto; text-align:center;">
+                        "Gobernar es transformar la <span style="color:var(--gold)">indignación</span> en <br> <span style="color:var(--gold)">diseño institucional</span> de excelencia."
+                    </h2>
+                    <div style="width: 180px; height: 3px; background:var(--gold); margin: 35px auto;"></div>
+                    <p style="color:var(--gold); font-weight:700; letter-spacing:6px; text-transform:uppercase; font-size:20px;">M.Sc. Alberto Mercado Carrasco</p>
+                    <p style="color:white; opacity: 0.6; margin-top: 15px;">Gestión de Conflictos Públicos • 2024</p>
+                </div>
+            </div>
+
+            <!-- CONTROLES -->
+            <div class="nav-controls">
+                <button class="btn" id="prevBtn" disabled>
+                    <i class="fa-solid fa-chevron-left"></i> Anterior
+                </button>
+                <button class="btn" id="nextBtn">
+                    Siguiente <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Lógica de navegación mejorada
+        const state = {
+            current: 1,
+            total: 7
+        };
+
+        const updateUI = () => {
+            // Ocultar todas las slides
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+
+            // Mostrar la slide actual
+            const activeSlide = document.getElementById(`s${state.current}`);
+            if (activeSlide) {
+                activeSlide.classList.add('active');
+            }
+
+            // Actualizar botones
+            document.getElementById('prevBtn').disabled = (state.current === 1);
+            document.getElementById('nextBtn').disabled = (state.current === state.total);
+        };
+
+        const navigate = (dir) => {
+            const nextIdx = state.current + dir;
+            if (nextIdx >= 1 && nextIdx <= state.total) {
+                state.current = nextIdx;
+                updateUI();
+            }
+        };
+
+        // Escuchar eventos de botones (Garantiza que funcionen)
+        document.getElementById('prevBtn').addEventListener('click', () => navigate(-1));
+        document.getElementById('nextBtn').addEventListener('click', () => navigate(1));
+
+        // Auto-escalado
+        const scaleUI = () => {
+            const wrapper = document.getElementById('viewport-wrapper');
+            const winW = window.innerWidth;
+            const winH = window.innerHeight;
+            const scale = Math.min(winW / 1280, winH / 720) * 0.98;
+            wrapper.style.transform = `scale(${scale})`;
+        };
+
+        window.addEventListener('load', () => {
+            scaleUI();
+            updateUI(); // Iniciar UI
+        });
+        
+        window.addEventListener('resize', scaleUI);
+
+        // Flechas del teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "ArrowRight") navigate(1);
+            if (e.key === "ArrowLeft") navigate(-1);
+        });
+    </script>
+</body>
+</html>
